@@ -1708,11 +1708,8 @@
               <div class="finish-tick" id="finish-tick"></div>
             </div>
           </div>
-          ${desktop ? `<div class="phase-bars" id="phase-bars" aria-hidden="true">
-            ${PHASES.map((name, i) => `<div class="phase-bar" data-phase="${i}">
-              <div class="phase-bar-head"><span>${escapeHtml(name)}</span><span class="phase-bar-value" data-phase-value="${i}">0%</span></div>
-              <div class="phase-bar-track"><div class="phase-bar-fill"></div></div>
-            </div>`).join('')}
+          ${desktop ? `<div class="phase-chips" id="phase-chips" aria-hidden="true">
+            ${PHASES.map((name, i) => `<span class="phase-chip" data-phase="${i}"><span class="phase-chip-dot"></span><span class="phase-chip-name">${escapeHtml(name)}</span><span class="phase-chip-value" data-phase-value="${i}">0%</span></span>`).join('')}
           </div>` : ''}
           <div class="current-action">
             <span class="current-label" id="hero-current-label">Сейчас</span>
@@ -1725,7 +1722,23 @@
             <h2 class="card-title">Пульс</h2>
             <span class="card-meta mono" id="pulse-count">0 действий</span>
           </div>
-          ${desktop ? '<div class="activity-bars" id="activity-bars" aria-hidden="true"></div>' : ''}
+          ${desktop ? `<div class="activity-wave" id="activity-wave" aria-hidden="true">
+            <svg class="activity-wave-svg" viewBox="0 0 280 46" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="waveFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" class="wave-stop-top"/>
+                  <stop offset="100%" class="wave-stop-bottom"/>
+                </linearGradient>
+                <linearGradient id="waveLine" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" class="wave-stop-start"/>
+                  <stop offset="100%" class="wave-stop-end"/>
+                </linearGradient>
+              </defs>
+              <path class="activity-wave-area" id="activity-wave-area" fill="url(#waveFill)" d=""/>
+              <path class="activity-wave-line" id="activity-wave-line" fill="none" stroke="url(#waveLine)" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke" d=""/>
+              <circle class="activity-wave-dot" id="activity-wave-dot" r="3" fill="var(--accent)"/>
+            </svg>
+          </div>` : ''}
           <div class="pulse-list" id="pulse-list"></div>
         </section>
 
@@ -1908,23 +1921,22 @@
       if (gaugeValue) gaugeValue.textContent = formatPercent(run.progress, run.done);
     }
 
-    const phaseBars = $('#phase-bars');
-    if (phaseBars) {
-      $$('.phase-bar', phaseBars).forEach((bar) => {
-        const i = Number(bar.dataset.phase);
-        bar.classList.remove('is-done', 'is-current', 'is-upcoming');
+    const phaseChips = $('#phase-chips');
+    if (phaseChips) {
+      $$('.phase-chip', phaseChips).forEach((chip) => {
+        const i = Number(chip.dataset.phase);
+        chip.classList.remove('is-done', 'is-current', 'is-upcoming');
         let pct = 0;
         if (run.done || i < run.phase) {
           pct = 100;
-          bar.classList.add('is-done');
+          chip.classList.add('is-done');
         } else if (i === run.phase) {
           pct = Math.max(8, Math.min(90, (run.phaseCount / PHASE_CAPS[i]) * 90));
-          bar.classList.add('is-current');
+          chip.classList.add('is-current');
         } else {
-          bar.classList.add('is-upcoming');
+          chip.classList.add('is-upcoming');
         }
-        bar.style.setProperty('--w', `${pct}%`);
-        const value = bar.querySelector('[data-phase-value]');
+        const value = chip.querySelector('[data-phase-value]');
         if (value) value.textContent = `${Math.round(pct)}%`;
       });
     }
@@ -1992,17 +2004,40 @@
     if (pulseCount) pulseCount.textContent = `${run.toolCount} ${plural(run.toolCount, ['действие', 'действия', 'действий'])}`;
 
     const pulseKey = `${run.toolCount}:${run.lastTool ? run.lastTool.id : ''}`;
-    const activityBars = $('#activity-bars');
-    if (activityBars && detail.lastActivityKey !== pulseKey) {
+    const activityWave = $('#activity-wave');
+    if (activityWave && detail.lastActivityKey !== pulseKey) {
       detail.lastActivityKey = pulseKey;
       const total = 28;
       const recent = Math.min(total, Math.max(4, run.recentTools.length * 3));
-      activityBars.innerHTML = Array.from({ length: total }, (_, i) => {
+      const values = Array.from({ length: total }, (_, i) => {
         const wave = 0.32 + 0.38 * Math.abs(Math.sin((i + 1) * 0.85 + run.toolCount * 0.35));
-        const height = Math.round(Math.min(1, wave + (i >= total - recent ? 0.22 : 0)) * 100);
-        const cls = i >= total - recent ? 'activity-bar is-recent' : 'activity-bar';
-        return `<span class="${cls}" style="--h:${height}%"></span>`;
-      }).join('');
+        return Math.min(1, wave + (i >= total - recent ? 0.22 : 0));
+      });
+      const width = 280;
+      const height = 46;
+      const pad = 5;
+      const points = values.map((value, i) => ({
+        x: (i / (values.length - 1)) * width,
+        y: height - pad - value * (height - pad * 2),
+      }));
+      let line = `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
+      for (let i = 1; i < points.length; i += 1) {
+        const prev = points[i - 1];
+        const cur = points[i];
+        const cx = (prev.x + cur.x) / 2;
+        line += ` C ${cx.toFixed(1)} ${prev.y.toFixed(1)}, ${cx.toFixed(1)} ${cur.y.toFixed(1)}, ${cur.x.toFixed(1)} ${cur.y.toFixed(1)}`;
+      }
+      const area = `${line} L ${width} ${height} L 0 ${height} Z`;
+      const lineEl = $('#activity-wave-line');
+      const areaEl = $('#activity-wave-area');
+      const dotEl = $('#activity-wave-dot');
+      if (lineEl) lineEl.setAttribute('d', line);
+      if (areaEl) areaEl.setAttribute('d', area);
+      if (dotEl) {
+        const last = points[points.length - 1];
+        dotEl.setAttribute('cx', last.x.toFixed(1));
+        dotEl.setAttribute('cy', last.y.toFixed(1));
+      }
     }
     if (detail.lastPulseKey !== pulseKey) {
       detail.lastPulseKey = pulseKey;

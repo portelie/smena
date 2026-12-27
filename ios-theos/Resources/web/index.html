@@ -501,9 +501,29 @@ button:focus-visible {
 
 .desktop-ticker,
 .hero-gauge,
-.phase-bars,
-.activity-bars {
+.phase-chips,
+.activity-wave {
   display: none;
+}
+
+.wave-stop-top {
+  stop-color: var(--accent);
+  stop-opacity: 0.35;
+}
+
+.wave-stop-bottom {
+  stop-color: var(--accent);
+  stop-opacity: 0;
+}
+
+.wave-stop-start {
+  stop-color: var(--accent);
+  stop-opacity: 0.25;
+}
+
+.wave-stop-end {
+  stop-color: var(--accent);
+  stop-opacity: 1;
 }
 
 .route {
@@ -2708,91 +2728,90 @@ body.is-chat-tab .app {
     font-size: 12px;
   }
 
-  .phase-bars {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 10px;
+  .phase-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
     margin-top: 16px;
   }
 
-  .phase-bar-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 6px;
+  .phase-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 9px;
+    border: 1px solid var(--hairline);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--surface) 70%, transparent);
     color: var(--text-muted);
     font-size: 10px;
     line-height: 14px;
     letter-spacing: 0.04em;
     text-transform: uppercase;
+    transition: border-color 300ms var(--ease), color 300ms var(--ease), background-color 300ms var(--ease);
   }
 
-  .phase-bar-value {
+  .phase-chip-dot {
+    width: 6px;
+    height: 6px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--hairline-strong);
+  }
+
+  .phase-chip-value {
     color: var(--text-secondary);
     font-family: var(--font-mono);
     font-size: 10px;
     letter-spacing: 0;
   }
 
-  .phase-bar-track {
-    height: 4px;
-    overflow: hidden;
-    border-radius: 999px;
-    background: var(--hairline);
+  .phase-chip.is-done {
+    color: var(--text-secondary);
+    border-color: var(--hairline-strong);
   }
 
-  .phase-bar-fill {
-    width: 0;
-    height: 100%;
-    border-radius: inherit;
-    background: linear-gradient(90deg, color-mix(in srgb, var(--route-color) 55%, transparent), var(--route-color));
-    box-shadow: 0 0 12px var(--route-color);
-    transition: width 500ms var(--ease);
+  .phase-chip.is-done .phase-chip-dot {
+    background: var(--route-color);
   }
 
-  .phase-bar.is-done .phase-bar-fill {
-    width: 100%;
-  }
-
-  .phase-bar.is-current .phase-bar-fill {
-    width: var(--w, 0%);
-  }
-
-  .phase-bar.is-current .phase-bar-head {
+  .phase-chip.is-current {
     color: var(--text);
+    border-color: var(--route-color);
+    background: color-mix(in srgb, var(--route-color) 12%, transparent);
+    box-shadow: 0 0 18px var(--accent-soft);
   }
 
-  .phase-bar.is-current .phase-bar-value {
+  .phase-chip.is-current .phase-chip-dot {
+    background: var(--route-color);
+    box-shadow: 0 0 10px var(--route-color);
+    animation: chipPulse 1.8s ease-in-out infinite;
+  }
+
+  .phase-chip.is-current .phase-chip-value {
     color: var(--route-color);
   }
 
-  .activity-bars {
-    display: flex;
-    align-items: flex-end;
-    gap: 3px;
+  .activity-wave {
+    display: block;
     height: 46px;
     margin: 2px 0 14px;
-    padding: 0 2px;
   }
 
-  .activity-bar {
-    flex: 1;
-    min-width: 2px;
-    height: var(--h, 20%);
-    border-radius: 2px 2px 0 0;
-    background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 25%, transparent));
-    opacity: 0.35;
-    transition: height 500ms var(--ease), opacity 300ms var(--ease);
+  .activity-wave-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
   }
 
-  .activity-bar.is-recent {
-    opacity: 0.9;
-    box-shadow: 0 0 10px var(--accent-soft);
+  .activity-wave-line {
+    filter: drop-shadow(0 0 6px var(--accent-soft));
   }
 
-  .activity-bar.is-recent:last-child {
-    animation: barPulse 1.8s ease-in-out infinite;
+  .activity-wave-dot {
+    filter: drop-shadow(0 0 8px var(--accent));
+    animation: waveDot 1.8s ease-in-out infinite;
   }
 
   .card {
@@ -2925,10 +2944,20 @@ body.is-chat-tab .app {
   }
 }
 
-@keyframes barPulse {
+@keyframes chipPulse {
   0%,
   100% {
     opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes waveDot {
+  0%,
+  100% {
+    opacity: 0.5;
   }
   50% {
     opacity: 1;
@@ -4684,11 +4713,8 @@ body.is-chat-tab .app {
               <div class="finish-tick" id="finish-tick"></div>
             </div>
           </div>
-          ${desktop ? `<div class="phase-bars" id="phase-bars" aria-hidden="true">
-            ${PHASES.map((name, i) => `<div class="phase-bar" data-phase="${i}">
-              <div class="phase-bar-head"><span>${escapeHtml(name)}</span><span class="phase-bar-value" data-phase-value="${i}">0%</span></div>
-              <div class="phase-bar-track"><div class="phase-bar-fill"></div></div>
-            </div>`).join('')}
+          ${desktop ? `<div class="phase-chips" id="phase-chips" aria-hidden="true">
+            ${PHASES.map((name, i) => `<span class="phase-chip" data-phase="${i}"><span class="phase-chip-dot"></span><span class="phase-chip-name">${escapeHtml(name)}</span><span class="phase-chip-value" data-phase-value="${i}">0%</span></span>`).join('')}
           </div>` : ''}
           <div class="current-action">
             <span class="current-label" id="hero-current-label">Сейчас</span>
@@ -4701,7 +4727,23 @@ body.is-chat-tab .app {
             <h2 class="card-title">Пульс</h2>
             <span class="card-meta mono" id="pulse-count">0 действий</span>
           </div>
-          ${desktop ? '<div class="activity-bars" id="activity-bars" aria-hidden="true"></div>' : ''}
+          ${desktop ? `<div class="activity-wave" id="activity-wave" aria-hidden="true">
+            <svg class="activity-wave-svg" viewBox="0 0 280 46" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="waveFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" class="wave-stop-top"/>
+                  <stop offset="100%" class="wave-stop-bottom"/>
+                </linearGradient>
+                <linearGradient id="waveLine" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" class="wave-stop-start"/>
+                  <stop offset="100%" class="wave-stop-end"/>
+                </linearGradient>
+              </defs>
+              <path class="activity-wave-area" id="activity-wave-area" fill="url(#waveFill)" d=""/>
+              <path class="activity-wave-line" id="activity-wave-line" fill="none" stroke="url(#waveLine)" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke" d=""/>
+              <circle class="activity-wave-dot" id="activity-wave-dot" r="3" fill="var(--accent)"/>
+            </svg>
+          </div>` : ''}
           <div class="pulse-list" id="pulse-list"></div>
         </section>
 
@@ -4884,23 +4926,22 @@ body.is-chat-tab .app {
       if (gaugeValue) gaugeValue.textContent = formatPercent(run.progress, run.done);
     }
 
-    const phaseBars = $('#phase-bars');
-    if (phaseBars) {
-      $$('.phase-bar', phaseBars).forEach((bar) => {
-        const i = Number(bar.dataset.phase);
-        bar.classList.remove('is-done', 'is-current', 'is-upcoming');
+    const phaseChips = $('#phase-chips');
+    if (phaseChips) {
+      $$('.phase-chip', phaseChips).forEach((chip) => {
+        const i = Number(chip.dataset.phase);
+        chip.classList.remove('is-done', 'is-current', 'is-upcoming');
         let pct = 0;
         if (run.done || i < run.phase) {
           pct = 100;
-          bar.classList.add('is-done');
+          chip.classList.add('is-done');
         } else if (i === run.phase) {
           pct = Math.max(8, Math.min(90, (run.phaseCount / PHASE_CAPS[i]) * 90));
-          bar.classList.add('is-current');
+          chip.classList.add('is-current');
         } else {
-          bar.classList.add('is-upcoming');
+          chip.classList.add('is-upcoming');
         }
-        bar.style.setProperty('--w', `${pct}%`);
-        const value = bar.querySelector('[data-phase-value]');
+        const value = chip.querySelector('[data-phase-value]');
         if (value) value.textContent = `${Math.round(pct)}%`;
       });
     }
@@ -4968,17 +5009,40 @@ body.is-chat-tab .app {
     if (pulseCount) pulseCount.textContent = `${run.toolCount} ${plural(run.toolCount, ['действие', 'действия', 'действий'])}`;
 
     const pulseKey = `${run.toolCount}:${run.lastTool ? run.lastTool.id : ''}`;
-    const activityBars = $('#activity-bars');
-    if (activityBars && detail.lastActivityKey !== pulseKey) {
+    const activityWave = $('#activity-wave');
+    if (activityWave && detail.lastActivityKey !== pulseKey) {
       detail.lastActivityKey = pulseKey;
       const total = 28;
       const recent = Math.min(total, Math.max(4, run.recentTools.length * 3));
-      activityBars.innerHTML = Array.from({ length: total }, (_, i) => {
+      const values = Array.from({ length: total }, (_, i) => {
         const wave = 0.32 + 0.38 * Math.abs(Math.sin((i + 1) * 0.85 + run.toolCount * 0.35));
-        const height = Math.round(Math.min(1, wave + (i >= total - recent ? 0.22 : 0)) * 100);
-        const cls = i >= total - recent ? 'activity-bar is-recent' : 'activity-bar';
-        return `<span class="${cls}" style="--h:${height}%"></span>`;
-      }).join('');
+        return Math.min(1, wave + (i >= total - recent ? 0.22 : 0));
+      });
+      const width = 280;
+      const height = 46;
+      const pad = 5;
+      const points = values.map((value, i) => ({
+        x: (i / (values.length - 1)) * width,
+        y: height - pad - value * (height - pad * 2),
+      }));
+      let line = `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
+      for (let i = 1; i < points.length; i += 1) {
+        const prev = points[i - 1];
+        const cur = points[i];
+        const cx = (prev.x + cur.x) / 2;
+        line += ` C ${cx.toFixed(1)} ${prev.y.toFixed(1)}, ${cx.toFixed(1)} ${cur.y.toFixed(1)}, ${cur.x.toFixed(1)} ${cur.y.toFixed(1)}`;
+      }
+      const area = `${line} L ${width} ${height} L 0 ${height} Z`;
+      const lineEl = $('#activity-wave-line');
+      const areaEl = $('#activity-wave-area');
+      const dotEl = $('#activity-wave-dot');
+      if (lineEl) lineEl.setAttribute('d', line);
+      if (areaEl) areaEl.setAttribute('d', area);
+      if (dotEl) {
+        const last = points[points.length - 1];
+        dotEl.setAttribute('cx', last.x.toFixed(1));
+        dotEl.setAttribute('cy', last.y.toFixed(1));
+      }
     }
     if (detail.lastPulseKey !== pulseKey) {
       detail.lastPulseKey = pulseKey;

@@ -439,9 +439,29 @@ button:focus-visible {
 
 .desktop-ticker,
 .hero-gauge,
-.phase-bars,
-.activity-bars {
+.phase-chips,
+.activity-wave {
   display: none;
+}
+
+.wave-stop-top {
+  stop-color: var(--accent);
+  stop-opacity: 0.35;
+}
+
+.wave-stop-bottom {
+  stop-color: var(--accent);
+  stop-opacity: 0;
+}
+
+.wave-stop-start {
+  stop-color: var(--accent);
+  stop-opacity: 0.25;
+}
+
+.wave-stop-end {
+  stop-color: var(--accent);
+  stop-opacity: 1;
 }
 
 .route {
@@ -2646,91 +2666,90 @@ body.is-chat-tab .app {
     font-size: 12px;
   }
 
-  .phase-bars {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 10px;
+  .phase-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
     margin-top: 16px;
   }
 
-  .phase-bar-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 6px;
+  .phase-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 9px;
+    border: 1px solid var(--hairline);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--surface) 70%, transparent);
     color: var(--text-muted);
     font-size: 10px;
     line-height: 14px;
     letter-spacing: 0.04em;
     text-transform: uppercase;
+    transition: border-color 300ms var(--ease), color 300ms var(--ease), background-color 300ms var(--ease);
   }
 
-  .phase-bar-value {
+  .phase-chip-dot {
+    width: 6px;
+    height: 6px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--hairline-strong);
+  }
+
+  .phase-chip-value {
     color: var(--text-secondary);
     font-family: var(--font-mono);
     font-size: 10px;
     letter-spacing: 0;
   }
 
-  .phase-bar-track {
-    height: 4px;
-    overflow: hidden;
-    border-radius: 999px;
-    background: var(--hairline);
+  .phase-chip.is-done {
+    color: var(--text-secondary);
+    border-color: var(--hairline-strong);
   }
 
-  .phase-bar-fill {
-    width: 0;
-    height: 100%;
-    border-radius: inherit;
-    background: linear-gradient(90deg, color-mix(in srgb, var(--route-color) 55%, transparent), var(--route-color));
-    box-shadow: 0 0 12px var(--route-color);
-    transition: width 500ms var(--ease);
+  .phase-chip.is-done .phase-chip-dot {
+    background: var(--route-color);
   }
 
-  .phase-bar.is-done .phase-bar-fill {
-    width: 100%;
-  }
-
-  .phase-bar.is-current .phase-bar-fill {
-    width: var(--w, 0%);
-  }
-
-  .phase-bar.is-current .phase-bar-head {
+  .phase-chip.is-current {
     color: var(--text);
+    border-color: var(--route-color);
+    background: color-mix(in srgb, var(--route-color) 12%, transparent);
+    box-shadow: 0 0 18px var(--accent-soft);
   }
 
-  .phase-bar.is-current .phase-bar-value {
+  .phase-chip.is-current .phase-chip-dot {
+    background: var(--route-color);
+    box-shadow: 0 0 10px var(--route-color);
+    animation: chipPulse 1.8s ease-in-out infinite;
+  }
+
+  .phase-chip.is-current .phase-chip-value {
     color: var(--route-color);
   }
 
-  .activity-bars {
-    display: flex;
-    align-items: flex-end;
-    gap: 3px;
+  .activity-wave {
+    display: block;
     height: 46px;
     margin: 2px 0 14px;
-    padding: 0 2px;
   }
 
-  .activity-bar {
-    flex: 1;
-    min-width: 2px;
-    height: var(--h, 20%);
-    border-radius: 2px 2px 0 0;
-    background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 25%, transparent));
-    opacity: 0.35;
-    transition: height 500ms var(--ease), opacity 300ms var(--ease);
+  .activity-wave-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
   }
 
-  .activity-bar.is-recent {
-    opacity: 0.9;
-    box-shadow: 0 0 10px var(--accent-soft);
+  .activity-wave-line {
+    filter: drop-shadow(0 0 6px var(--accent-soft));
   }
 
-  .activity-bar.is-recent:last-child {
-    animation: barPulse 1.8s ease-in-out infinite;
+  .activity-wave-dot {
+    filter: drop-shadow(0 0 8px var(--accent));
+    animation: waveDot 1.8s ease-in-out infinite;
   }
 
   .card {
@@ -2863,10 +2882,20 @@ body.is-chat-tab .app {
   }
 }
 
-@keyframes barPulse {
+@keyframes chipPulse {
   0%,
   100% {
     opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes waveDot {
+  0%,
+  100% {
+    opacity: 0.5;
   }
   50% {
     opacity: 1;

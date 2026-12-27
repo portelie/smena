@@ -402,8 +402,8 @@ async function makePage({ key = 'demo-key', url, viewport = { width: 390, height
   check('desktop progress is visible', await page.locator('#detail-progress').isVisible());
   check('desktop ticker is running', (await page.locator('.ticker-item').count()) > 0);
   check('desktop gauge shows progress', (await page.locator('#hero-gauge-value').innerText()) === (await page.locator('#hero-percent').innerText()));
-  check('desktop phase bars are shown', (await page.locator('.phase-bar').count()) === 4);
-  check('desktop activity bars are shown', (await page.locator('.activity-bar').count()) === 28);
+  check('desktop phase chips are shown', (await page.locator('.phase-chip').count()) === 4);
+  check('desktop activity wave is drawn', ((await page.locator('#activity-wave-line').getAttribute('d')) || '').startsWith('M '));
   await page.click('[data-action="back"]');
   await page.waitForSelector('.thread-row');
   check('desktop list has groups', (await page.locator('.list-group').count()) === 2);
