@@ -375,6 +375,38 @@ async function makePage({ key = 'demo-key', url, viewport = { width: 390, height
   await context.close();
 }
 
+{
+  const context = await browser.newContext({ viewport: { width: 1280, height: 1024 }, deviceScaleFactor: 1, locale: 'ru-RU', colorScheme: 'dark' });
+  const page = await context.newPage();
+  await page.addInitScript(() => {
+    window.smenaDesktop = {
+      loadKey: async () => 'demo-key',
+      saveKey: async () => true,
+      clearKey: async () => true,
+      openExternal: () => true,
+      copyText: () => true,
+      showDisplayMenu: () => true,
+      getDisplayInfo: async () => ({ displays: [], currentId: null, fullscreen: true, alwaysOnTop: false }),
+      moveToDisplay: async () => true,
+      toggleFullscreen: async () => true,
+      toggleAlwaysOnTop: async () => true,
+    };
+  });
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto(`${base}?api=/api/v1&scenario=working`, { waitUntil: 'networkidle' });
+  await page.waitForSelector('#hero-title');
+  check('desktop has no chat tabs', (await page.locator('.detail-tabs').count()) === 0);
+  check('desktop has no chat root', (await page.locator('#detail-chat').count()) === 0);
+  check('desktop has no chat cta', (await page.locator('.chat-cta').count()) === 0);
+  check('desktop progress is visible', await page.locator('#detail-progress').isVisible());
+  await page.click('[data-action="settings"]');
+  await page.waitForSelector('.sheet');
+  check('desktop settings has display menu', (await page.locator('[data-action="desktop-display-menu"]').count()) === 1);
+  check('desktop flow has no page errors', errors.length === 0, errors.join('; '));
+  await context.close();
+}
+
 await browser.close();
 if (failures.length) {
   console.error(`\n${failures.length} failure(s): ${failures.join(', ')}`);

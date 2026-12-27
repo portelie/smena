@@ -1221,6 +1221,7 @@
   }
 
   function setDetailTab(tab, options = {}) {
+    if (desktop) return;
     const detail = state.detail;
     if (!detail || !detail.thread) return;
     const next = tab === 'chat' ? 'chat' : 'progress';
@@ -1240,6 +1241,7 @@
   }
 
   function openChat(focus = true) {
+    if (desktop) return;
     setDetailTab('chat', { focus });
   }
 
@@ -1649,10 +1651,10 @@
             <button class="icon-button" type="button" data-action="settings" aria-label="Настройки">${icon('settings')}</button>
           </div>
         </header>
-        <nav class="detail-tabs" role="tablist" aria-label="Разделы смены">
+        ${desktop ? '' : `<nav class="detail-tabs" role="tablist" aria-label="Разделы смены">
           <button class="detail-tab" type="button" role="tab" data-detail-tab="progress" aria-selected="true">Ход</button>
           <button class="detail-tab" type="button" role="tab" data-detail-tab="chat" aria-selected="false">Связь<span class="detail-tab-dot" id="chat-tab-dot" hidden></span></button>
-        </nav>
+        </nav>`}
         <div class="detail-progress" id="detail-progress">
         <div id="detail-banner"></div>
         <article class="hero-card" id="hero-card">
@@ -1725,7 +1727,7 @@
 
         <div class="detail-footer" id="detail-footer"></div>
         </div>
-        <div class="detail-chat" id="detail-chat" hidden></div>
+        ${desktop ? '' : '<div class="detail-chat" id="detail-chat" hidden></div>'}
       </section>
     `;
   }
@@ -1788,7 +1790,7 @@
     const run = computeRun(thread, detail.messages, detail.subagents, now, detail.run);
     detail.run = run;
 
-    const tab = detail.tab === 'chat' ? 'chat' : 'progress';
+    const tab = desktop ? 'progress' : (detail.tab === 'chat' ? 'chat' : 'progress');
     setChatTabClass(tab === 'chat');
     view.classList.toggle('is-chat', tab === 'chat');
     const progressEl = $('#detail-progress');
@@ -1827,7 +1829,7 @@
     const needsEl = $('#hero-needs');
     if (needsEl) {
       needsEl.innerHTML = run.needsYou
-        ? `<div class="needs-banner">${icon('user')}<span>Нужен твой ответ</span><button class="text-button" type="button" data-action="open-chat">Ответить</button></div>`
+        ? `<div class="needs-banner">${icon('user')}<span>${desktop ? 'Агент ждёт ответа' : 'Нужен твой ответ'}</span>${desktop ? '' : '<button class="text-button" type="button" data-action="open-chat">Ответить</button>'}</div>`
         : '';
     }
 
@@ -2003,7 +2005,7 @@
     const footer = $('#detail-footer');
     if (footer) {
       footer.innerHTML = `
-        <button class="chat-cta" type="button" data-action="open-chat">${icon('chat')}<span>Написать агенту</span></button>
+        ${desktop ? '' : `<button class="chat-cta" type="button" data-action="open-chat">${icon('chat')}<span>Написать агенту</span></button>`}
         <div class="thread-id">
           <span>ID потока · ${escapeHtml(thread.id)}</span>
           <button type="button" data-action="copy-thread-id" aria-label="Скопировать ID потока">${icon('copy')}</button>

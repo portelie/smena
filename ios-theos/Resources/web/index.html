@@ -2355,7 +2355,35 @@ body.is-chat-tab .app {
 }
 
 @media (min-width: 900px) {
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(900px 520px at 12% -8%, var(--accent-soft), transparent 62%),
+      radial-gradient(760px 460px at 92% 108%, color-mix(in srgb, var(--waiting) 12%, transparent), transparent 64%);
+    animation: ambientDrift 18s ease-in-out infinite alternate;
+  }
+
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.22;
+    background-image:
+      linear-gradient(var(--hairline) 1px, transparent 1px),
+      linear-gradient(90deg, var(--hairline) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(circle at 50% 28%, black, transparent 74%);
+  }
+
   .app {
+    position: relative;
+    z-index: 1;
     max-width: 1180px;
   }
 
@@ -2367,6 +2395,8 @@ body.is-chat-tab .app {
     height: 60px;
     margin: 0 -32px;
     padding: 0 24px;
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter: blur(18px);
   }
 
   .page-title {
@@ -2447,6 +2477,14 @@ body.is-chat-tab .app {
 
   .hero-card {
     padding: 24px;
+    border-color: var(--accent-line);
+    background:
+      radial-gradient(520px 220px at 18% 0%, var(--accent-soft), transparent 70%),
+      var(--surface);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.05),
+      0 24px 80px rgba(0, 0, 0, 0.35),
+      0 0 80px var(--accent-soft);
   }
 
   .hero-title {
@@ -2460,6 +2498,79 @@ body.is-chat-tab .app {
 
   .figure-eta {
     font-size: 24px;
+  }
+
+  .status-pill.status-working {
+    border-color: var(--accent-line);
+    box-shadow: 0 0 18px var(--accent-soft);
+  }
+
+  .route-track {
+    height: 76px;
+  }
+
+  .route-line {
+    top: 22px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--hairline-strong), var(--hairline));
+  }
+
+  .route-fill {
+    top: 20px;
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--route-color) 55%, transparent), var(--route-color));
+    box-shadow: 0 0 18px var(--route-color);
+    overflow: hidden;
+  }
+
+  .route-fill::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+    transform: translateX(-100%);
+    animation: routeShimmer 2.8s ease-in-out infinite;
+  }
+
+  .route-marker {
+    top: 4px;
+    width: 12px;
+    height: 14px;
+    box-shadow: 0 0 0 4px var(--surface), 0 0 24px var(--route-color);
+    animation: markerGlow 2.2s ease-in-out infinite;
+  }
+
+  .station {
+    top: 16px;
+  }
+
+  .station-dot {
+    width: 14px;
+    height: 14px;
+  }
+
+  .station.is-current .station-dot {
+    box-shadow: 0 0 0 4px var(--surface), 0 0 20px var(--route-color);
+  }
+
+  .finish-tick {
+    top: 17px;
+    height: 13px;
+  }
+
+  .route-percent {
+    font-size: 26px;
+  }
+
+  .route-percent-note {
+    font-size: 12px;
+  }
+
+  .card {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.035),
+      0 18px 50px rgba(0, 0, 0, 0.18);
   }
 
   .detail-chat {
@@ -2545,6 +2656,35 @@ body.is-chat-tab .app {
     grid-row: 4;
     margin-top: 16px;
     padding: 0 4px;
+  }
+}
+
+@keyframes ambientDrift {
+  from {
+    transform: translate3d(-1.5%, -1%, 0) scale(1.02);
+  }
+  to {
+    transform: translate3d(1.5%, 1%, 0) scale(1.04);
+  }
+}
+
+@keyframes routeShimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  55%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes markerGlow {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.25);
   }
 }
 
@@ -3810,6 +3950,7 @@ body.is-chat-tab .app {
   }
 
   function setDetailTab(tab, options = {}) {
+    if (desktop) return;
     const detail = state.detail;
     if (!detail || !detail.thread) return;
     const next = tab === 'chat' ? 'chat' : 'progress';
@@ -3829,6 +3970,7 @@ body.is-chat-tab .app {
   }
 
   function openChat(focus = true) {
+    if (desktop) return;
     setDetailTab('chat', { focus });
   }
 
@@ -4238,10 +4380,10 @@ body.is-chat-tab .app {
             <button class="icon-button" type="button" data-action="settings" aria-label="Настройки">${icon('settings')}</button>
           </div>
         </header>
-        <nav class="detail-tabs" role="tablist" aria-label="Разделы смены">
+        ${desktop ? '' : `<nav class="detail-tabs" role="tablist" aria-label="Разделы смены">
           <button class="detail-tab" type="button" role="tab" data-detail-tab="progress" aria-selected="true">Ход</button>
           <button class="detail-tab" type="button" role="tab" data-detail-tab="chat" aria-selected="false">Связь<span class="detail-tab-dot" id="chat-tab-dot" hidden></span></button>
-        </nav>
+        </nav>`}
         <div class="detail-progress" id="detail-progress">
         <div id="detail-banner"></div>
         <article class="hero-card" id="hero-card">
@@ -4314,7 +4456,7 @@ body.is-chat-tab .app {
 
         <div class="detail-footer" id="detail-footer"></div>
         </div>
-        <div class="detail-chat" id="detail-chat" hidden></div>
+        ${desktop ? '' : '<div class="detail-chat" id="detail-chat" hidden></div>'}
       </section>
     `;
   }
@@ -4377,7 +4519,7 @@ body.is-chat-tab .app {
     const run = computeRun(thread, detail.messages, detail.subagents, now, detail.run);
     detail.run = run;
 
-    const tab = detail.tab === 'chat' ? 'chat' : 'progress';
+    const tab = desktop ? 'progress' : (detail.tab === 'chat' ? 'chat' : 'progress');
     setChatTabClass(tab === 'chat');
     view.classList.toggle('is-chat', tab === 'chat');
     const progressEl = $('#detail-progress');
@@ -4416,7 +4558,7 @@ body.is-chat-tab .app {
     const needsEl = $('#hero-needs');
     if (needsEl) {
       needsEl.innerHTML = run.needsYou
-        ? `<div class="needs-banner">${icon('user')}<span>Нужен твой ответ</span><button class="text-button" type="button" data-action="open-chat">Ответить</button></div>`
+        ? `<div class="needs-banner">${icon('user')}<span>${desktop ? 'Агент ждёт ответа' : 'Нужен твой ответ'}</span>${desktop ? '' : '<button class="text-button" type="button" data-action="open-chat">Ответить</button>'}</div>`
         : '';
     }
 
@@ -4592,7 +4734,7 @@ body.is-chat-tab .app {
     const footer = $('#detail-footer');
     if (footer) {
       footer.innerHTML = `
-        <button class="chat-cta" type="button" data-action="open-chat">${icon('chat')}<span>Написать агенту</span></button>
+        ${desktop ? '' : `<button class="chat-cta" type="button" data-action="open-chat">${icon('chat')}<span>Написать агенту</span></button>`}
         <div class="thread-id">
           <span>ID потока · ${escapeHtml(thread.id)}</span>
           <button type="button" data-action="copy-thread-id" aria-label="Скопировать ID потока">${icon('copy')}</button>
