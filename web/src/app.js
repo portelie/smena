@@ -38,6 +38,9 @@
   };
   const params = new URLSearchParams(window.location.search);
   const native = Boolean(window.__SMENA_NATIVE__);
+  const desktop = Boolean(window.smenaDesktop);
+  const keyStoreName = desktop ? 'защищённом хранилище Windows' : 'Keychain на этом iPhone';
+  const keyStoreShort = desktop ? 'защищённое хранилище Windows' : 'Keychain';
 
   const state = {
     apiKey: '',
@@ -645,6 +648,11 @@
   }
 
   function loadStoredKey() {
+    if (desktop) {
+      return Promise.resolve(window.smenaDesktop.loadKey())
+        .then((value) => value || '')
+        .catch(() => '');
+    }
     return new Promise((resolve) => {
       if (native) {
         let settled = false;
@@ -672,6 +680,11 @@
   }
 
   function saveStoredKey(value) {
+    if (desktop) {
+      return Promise.resolve(window.smenaDesktop.saveKey(value)).catch(() => {
+        throw new Error('keychain');
+      });
+    }
     return new Promise((resolve, reject) => {
       if (native) {
         let settled = false;
@@ -701,6 +714,13 @@
   }
 
   function clearStoredKey() {
+    if (desktop) {
+      try {
+        window.smenaDesktop.clearKey();
+      } catch {
+        // The desktop bridge is optional; localStorage is cleared below.
+      }
+    }
     if (native) {
       try {
         window.webkit.messageHandlers.smena.postMessage({ action: 'clearKey' });
@@ -733,6 +753,14 @@
 
   function openExternal(url) {
     if (!isSafeExternalUrl(url)) return;
+    if (desktop) {
+      try {
+        window.smenaDesktop.openExternal(url);
+        return;
+      } catch {
+        // Fall through to window.open.
+      }
+    }
     if (native) {
       try {
         window.webkit.messageHandlers.smena.postMessage({ action: 'open', value: url });
@@ -745,6 +773,15 @@
   }
 
   function copyText(value) {
+    if (desktop) {
+      try {
+        window.smenaDesktop.copyText(value);
+        showToast('ID скопирован');
+        return;
+      } catch {
+        // Fall through to the web clipboard.
+      }
+    }
     if (native) {
       try {
         window.webkit.messageHandlers.smena.postMessage({ action: 'copy', value });
@@ -1370,7 +1407,7 @@
               <input class="input is-mono" id="api-key" name="api-key" type="password" placeholder="capy_…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text">
               <button class="input-action" type="button" id="toggle-key" aria-label="Показать ключ">Показать</button>
             </div>
-            <div class="helper">Ключ хранится в Keychain на этом iPhone и уходит только в Capy API.</div>
+            <div class="helper">Ключ хранится в ${keyStoreName} и уходит только в Capy API.</div>
           </div>
 
           <div class="field" id="base-url-field" ${baseHidden ? 'hidden' : ''}>
@@ -1453,7 +1490,7 @@
         submit.disabled = false;
         submit.textContent = 'Подключить';
         let message = 'Нет связи с Capy API. Проверь интернет и адрес API.';
-        if (err && err.message === 'keychain') message = 'Не удалось сохранить ключ в Keychain. Попробуй ещё раз.';
+        if (err && err.message === 'keychain') message = `Не удалось сохранить ключ в ${keyStoreShort}. Попробуй ещё раз.`;
         else if (err.status === 401) message = 'Ключ не подошёл. Проверь, что он скопирован целиком.';
         else if (err.status === 403) message = 'У ключа нет доступа к проектам организации.';
         else if (err.status === 429) message = 'Capy API просит подождать. Попробуй через несколько секунд.';
@@ -2286,9 +2323,11 @@
             <button class="button-secondary" type="button" data-action="settings-check">Проверить связь</button>
             <button class="button-secondary" type="button" data-action="open-api-settings">Открыть настройки API</button>
             <button class="button-secondary" type="button" data-action="sign-out">Сменить ключ</button>
+            ${desktop ? '<button class="button-secondary" type="button" data-action="desktop-display-menu">Экран и окно</button>' : ''}
           </div>
 
-          <p class="sheet-note">Смена 1.5.1. Запросы идут напрямую в Capy API. Ключ хранится в Keychain на этом iPhone.</p>
+          ${desktop ? '<p class="sheet-note">Окно открывается на втором мониторе. F11 — полный экран, Ctrl+Shift+M — другой монитор. Меню — в трее.</p>' : ''}
+          <p class="sheet-note">Смена 1.5.1. Запросы идут напрямую в Capy API. Ключ хранится в ${keyStoreName}.</p>
         </div>
       </div>
     `;
@@ -2417,6 +2456,15 @@
         break;
       case 'sign-out':
         signOut();
+        break;
+      case 'desktop-display-menu':
+        if (desktop) {
+          try {
+            window.smenaDesktop.showDisplayMenu();
+          } catch {
+            // The desktop bridge is optional.
+          }
+        }
         break;
       case 'settings-save-base':
         saveBaseFromSettings();

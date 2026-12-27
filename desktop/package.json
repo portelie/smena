@@ -1,0 +1,77 @@
+{
+  "name": "smena-desktop",
+  "version": "1.5.1",
+  "description": "Смена — нативное окно для второго монитора",
+  "main": "main.js",
+  "author": "portel Spasov",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "build:renderer": "node scripts/copy-renderer.mjs",
+    "icon": "node scripts/make-icon.mjs",
+    "start": "npm run build:renderer && electron .",
+    "dist": "npm run build:renderer && electron-builder --win",
+    "dist:portable": "npm run build:renderer && electron-builder --win portable",
+    "dist:dir": "npm run build:renderer && electron-builder --win dir"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "png-to-ico": "3.0.2"
+  },
+  "build": {
+    "appId": "ai.capy.smena.desktop",
+    "productName": "Смена",
+    "copyright": "Copyright © 2026 portel Spasov",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "build/icon.ico",
+        "to": "icon.ico"
+      },
+      {
+        "from": "build/icon.png",
+        "to": "icon.png"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "Smena-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Смена",
+      "artifactName": "Smena-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "Smena-${version}-portable.${ext}"
+    }
+  }
+}

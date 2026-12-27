@@ -1,7 +1,10 @@
 # Dependencies
 tools/node_modules/
+desktop/node_modules/
 
 # Local build output
+desktop/dist/
+desktop/dist*/
 ios/build/
 ios/Payload/
 ios/Smena.xcodeproj/
@@ -13,6 +16,8 @@ ios-theos/Smena-unsigned.ipa
 Payload/
 *.ipa
 !dist/Smena-unsigned.ipa
+dist/*.exe
+dist/*.blockmap
 
 # Local VM helper (machine-specific)
 tools/cloud-init-server.mjs
