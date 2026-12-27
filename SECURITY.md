@@ -33,4 +33,4 @@
 - Не добавляй в код реальные ключи и не логируй заголовок `Authorization`.
 - Перед PR запускай `node tools/flow-test.mjs` и проверяй, что в diff нет секретов.
 - Зависимости обновляются через Dependabot; проверяй изменения в `tools/package-lock.json` и `desktop/package-lock.json`.
-- В `desktop/` все npm-зависимости — devDependencies для сборки; в готовый `.exe` они не попадают. `npm audit --omit=dev` там показывает 0 уязвимостей. Алерты Dependabot по `tar`, `minimatch` и `semver` относятся к инструментам сборки `electron-builder`; следим за их обновлениями.
+- В `desktop/` все npm-зависимости — devDependencies для сборки; в готовый `.exe` они не попадают. Версии `tar`, `minimatch` и `semver` зафиксированы через `overrides` на безопасные; `npm audit` и `npm audit --omit=dev` показывают 0 уязвимостей.
