@@ -478,6 +478,34 @@ button:focus-visible {
   line-height: 14px;
 }
 
+.hero-card.route-working {
+  --route-color: var(--accent);
+}
+
+.hero-card.route-waiting {
+  --route-color: var(--waiting);
+}
+
+.hero-card.route-done {
+  --route-color: var(--positive);
+}
+
+.hero-card.route-failed {
+  --route-color: var(--negative);
+}
+
+.hero-card.route-idle,
+.hero-card.route-archived {
+  --route-color: var(--text-muted);
+}
+
+.desktop-ticker,
+.hero-gauge,
+.phase-bars,
+.activity-bars {
+  display: none;
+}
+
 .route {
   margin-top: 20px;
   --route-color: var(--accent);
@@ -1023,6 +1051,23 @@ button:focus-visible {
 
 .list-section-label:first-child {
   margin-top: 0;
+}
+
+.list-section-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  margin-left: 6px;
+  padding: 0 5px;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1;
+  vertical-align: 1px;
 }
 
 .thread-row {
@@ -2399,6 +2444,53 @@ body.is-chat-tab .app {
     backdrop-filter: blur(18px);
   }
 
+  .desktop-ticker {
+    display: block;
+    margin: 0 -32px;
+    overflow: hidden;
+    border-bottom: 1px solid var(--hairline);
+    background: color-mix(in srgb, var(--surface) 55%, transparent);
+    mask-image: linear-gradient(90deg, transparent, black 6%, black 94%, transparent);
+  }
+
+  .ticker-row {
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .ticker-row + .ticker-row {
+    border-top: 1px solid var(--hairline);
+  }
+
+  .ticker-track {
+    display: inline-flex;
+    align-items: center;
+    gap: 18px;
+    width: max-content;
+    padding: 6px 0;
+    animation: tickerScroll 34s linear infinite;
+  }
+
+  .ticker-track-reverse {
+    animation-direction: reverse;
+    animation-duration: 42s;
+  }
+
+  .ticker-item {
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    line-height: 14px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .ticker-sep {
+    color: var(--accent);
+    font-size: 8px;
+    opacity: 0.75;
+  }
+
   .page-title {
     margin-top: 32px;
     font-size: 34px;
@@ -2425,18 +2517,18 @@ body.is-chat-tab .app {
   }
 
   #list-content {
+    display: block;
+  }
+
+  .list-group-rows {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
     align-items: start;
   }
 
-  #list-content .thread-row {
+  .list-group-rows .thread-row {
     margin-bottom: 0;
-  }
-
-  #list-content .empty-state {
-    grid-column: 1 / -1;
   }
 
   .detail-tabs {
@@ -2498,6 +2590,55 @@ body.is-chat-tab .app {
 
   .figure-eta {
     font-size: 24px;
+  }
+
+  .hero-figures {
+    align-items: center;
+  }
+
+  .hero-gauge {
+    display: grid;
+    place-items: center;
+    position: relative;
+    flex: none;
+    width: 132px;
+    height: 132px;
+    border-radius: 50%;
+    background: conic-gradient(var(--route-color, var(--accent)) calc(var(--p, 0) * 1turn), var(--hairline) 0);
+    box-shadow: 0 0 42px var(--accent-soft);
+  }
+
+  .hero-gauge::before {
+    content: "";
+    position: absolute;
+    inset: 9px;
+    border-radius: 50%;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--hairline);
+  }
+
+  .hero-gauge-inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .hero-gauge-value {
+    font-size: 28px;
+    line-height: 1;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+  }
+
+  .hero-gauge-label {
+    color: var(--text-muted);
+    font-size: 10px;
+    line-height: 14px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
 
   .status-pill.status-working {
@@ -2565,6 +2706,93 @@ body.is-chat-tab .app {
 
   .route-percent-note {
     font-size: 12px;
+  }
+
+  .phase-bars {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .phase-bar-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+    color: var(--text-muted);
+    font-size: 10px;
+    line-height: 14px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .phase-bar-value {
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+
+  .phase-bar-track {
+    height: 4px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--hairline);
+  }
+
+  .phase-bar-fill {
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--route-color) 55%, transparent), var(--route-color));
+    box-shadow: 0 0 12px var(--route-color);
+    transition: width 500ms var(--ease);
+  }
+
+  .phase-bar.is-done .phase-bar-fill {
+    width: 100%;
+  }
+
+  .phase-bar.is-current .phase-bar-fill {
+    width: var(--w, 0%);
+  }
+
+  .phase-bar.is-current .phase-bar-head {
+    color: var(--text);
+  }
+
+  .phase-bar.is-current .phase-bar-value {
+    color: var(--route-color);
+  }
+
+  .activity-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 46px;
+    margin: 2px 0 14px;
+    padding: 0 2px;
+  }
+
+  .activity-bar {
+    flex: 1;
+    min-width: 2px;
+    height: var(--h, 20%);
+    border-radius: 2px 2px 0 0;
+    background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 25%, transparent));
+    opacity: 0.35;
+    transition: height 500ms var(--ease), opacity 300ms var(--ease);
+  }
+
+  .activity-bar.is-recent {
+    opacity: 0.9;
+    box-shadow: 0 0 10px var(--accent-soft);
+  }
+
+  .activity-bar.is-recent:last-child {
+    animation: barPulse 1.8s ease-in-out infinite;
   }
 
   .card {
@@ -2685,6 +2913,25 @@ body.is-chat-tab .app {
   }
   50% {
     filter: brightness(1.25);
+  }
+}
+
+@keyframes tickerScroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes barPulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
   }
 }
 
@@ -4322,12 +4569,16 @@ body.is-chat-tab .app {
     const recent = filtered.filter((t) => !['working', 'waiting', 'failed'].includes(t.status));
     let content = '';
     if (active.length) {
-      content += `<div class="list-section-label">Сейчас</div>`;
-      content += active.map(renderThreadRow).join('');
+      content += `<section class="list-group">
+        <div class="list-section-label">Сейчас <span class="list-section-count">${active.length}</span></div>
+        <div class="list-group-rows">${active.map(renderThreadRow).join('')}</div>
+      </section>`;
     }
     if (recent.length) {
-      content += `<div class="list-section-label">Недавние</div>`;
-      content += recent.map(renderThreadRow).join('');
+      content += `<section class="list-group">
+        <div class="list-section-label">Недавние <span class="list-section-count">${recent.length}</span></div>
+        <div class="list-group-rows">${recent.map(renderThreadRow).join('')}</div>
+      </section>`;
     }
     return content;
   }
@@ -4380,6 +4631,10 @@ body.is-chat-tab .app {
             <button class="icon-button" type="button" data-action="settings" aria-label="Настройки">${icon('settings')}</button>
           </div>
         </header>
+        ${desktop ? `<div class="desktop-ticker" aria-hidden="true">
+          <div class="ticker-row"><div class="ticker-track" id="ticker-track-a"></div></div>
+          <div class="ticker-row"><div class="ticker-track ticker-track-reverse" id="ticker-track-b"></div></div>
+        </div>` : ''}
         ${desktop ? '' : `<nav class="detail-tabs" role="tablist" aria-label="Разделы смены">
           <button class="detail-tab" type="button" role="tab" data-detail-tab="progress" aria-selected="true">Ход</button>
           <button class="detail-tab" type="button" role="tab" data-detail-tab="chat" aria-selected="false">Связь<span class="detail-tab-dot" id="chat-tab-dot" hidden></span></button>
@@ -4398,6 +4653,12 @@ body.is-chat-tab .app {
               <div class="figure-label">Прошло</div>
               <div class="figure-value mono" id="hero-elapsed">00:00:00</div>
             </div>
+            ${desktop ? `<div class="hero-gauge" id="hero-gauge" style="--p:0">
+              <div class="hero-gauge-inner">
+                <span class="hero-gauge-value mono" id="hero-gauge-value">0%</span>
+                <span class="hero-gauge-label">оценка</span>
+              </div>
+            </div>` : ''}
             <div class="figure figure-right">
               <div class="figure-label">Осталось</div>
               <div class="figure-value figure-eta mono" id="hero-eta">—</div>
@@ -4423,6 +4684,12 @@ body.is-chat-tab .app {
               <div class="finish-tick" id="finish-tick"></div>
             </div>
           </div>
+          ${desktop ? `<div class="phase-bars" id="phase-bars" aria-hidden="true">
+            ${PHASES.map((name, i) => `<div class="phase-bar" data-phase="${i}">
+              <div class="phase-bar-head"><span>${escapeHtml(name)}</span><span class="phase-bar-value" data-phase-value="${i}">0%</span></div>
+              <div class="phase-bar-track"><div class="phase-bar-fill"></div></div>
+            </div>`).join('')}
+          </div>` : ''}
           <div class="current-action">
             <span class="current-label" id="hero-current-label">Сейчас</span>
             <span class="current-text" id="hero-current-text">Начинает работу</span>
@@ -4434,6 +4701,7 @@ body.is-chat-tab .app {
             <h2 class="card-title">Пульс</h2>
             <span class="card-meta mono" id="pulse-count">0 действий</span>
           </div>
+          ${desktop ? '<div class="activity-bars" id="activity-bars" aria-hidden="true"></div>' : ''}
           <div class="pulse-list" id="pulse-list"></div>
         </section>
 
@@ -4594,6 +4862,8 @@ body.is-chat-tab .app {
       }
     }
 
+    const heroCard = $('#hero-card');
+    if (heroCard) heroCard.className = `hero-card route-${run.statusKind}`;
     const routeEl = $('#hero-route');
     if (routeEl) routeEl.className = `route route-${run.statusKind}`;
     const track = $('#route-track');
@@ -4606,6 +4876,65 @@ body.is-chat-tab .app {
 
     const percentEl = $('#hero-percent');
     if (percentEl) percentEl.textContent = formatPercent(run.progress, run.done);
+
+    const gauge = $('#hero-gauge');
+    if (gauge) {
+      gauge.style.setProperty('--p', String(run.progress));
+      const gaugeValue = $('#hero-gauge-value');
+      if (gaugeValue) gaugeValue.textContent = formatPercent(run.progress, run.done);
+    }
+
+    const phaseBars = $('#phase-bars');
+    if (phaseBars) {
+      $$('.phase-bar', phaseBars).forEach((bar) => {
+        const i = Number(bar.dataset.phase);
+        bar.classList.remove('is-done', 'is-current', 'is-upcoming');
+        let pct = 0;
+        if (run.done || i < run.phase) {
+          pct = 100;
+          bar.classList.add('is-done');
+        } else if (i === run.phase) {
+          pct = Math.max(8, Math.min(90, (run.phaseCount / PHASE_CAPS[i]) * 90));
+          bar.classList.add('is-current');
+        } else {
+          bar.classList.add('is-upcoming');
+        }
+        bar.style.setProperty('--w', `${pct}%`);
+        const value = bar.querySelector('[data-phase-value]');
+        if (value) value.textContent = `${Math.round(pct)}%`;
+      });
+    }
+
+    const tickerKey = `${run.statusKind}:${run.phase}:${run.done}:${run.currentText}:${run.toolCount}:${run.lastTool ? run.lastTool.id : ''}:${run.etaSeconds == null ? '' : Math.round(run.etaSeconds / 60)}`;
+    if (detail.lastTickerKey !== tickerKey) {
+      detail.lastTickerKey = tickerKey;
+      const tickerA = $('#ticker-track-a');
+      const tickerB = $('#ticker-track-b');
+      if (tickerA) {
+        const items = [
+          run.done ? 'СМЕНА ЗАВЕРШЕНА' : 'СМЕНА ИДЁТ',
+          `ЭТАП ${run.phase + 1} ИЗ 4 · ${PHASES[run.phase]}`,
+          `ПРОГРЕСС ${formatPercent(run.progress, run.done)}`,
+          run.currentText ? `СЕЙЧАС ${run.currentText}` : '',
+          run.etaSeconds != null ? `ОСТАЛОСЬ ≈ ${formatDurationShort(run.etaSeconds)}` : '',
+        ].filter(Boolean);
+        const line = items.map((item) => `<span class="ticker-item">${escapeHtml(item)}</span>`).join('<span class="ticker-sep">◆</span>');
+        tickerA.innerHTML = line + line;
+      }
+      if (tickerB) {
+        const tools = run.recentTools.slice(0, 6).map((tool) => cleanToolText(tool.text) || tool.tool || 'действие');
+        const counts = run.subagentCounts;
+        const team = [];
+        if (counts.working) team.push(`${counts.working} работает`);
+        if (counts.waiting) team.push(`${counts.waiting} ждёт`);
+        if (counts.done) team.push(`${counts.done} готов`);
+        if (counts.failed) team.push(`${counts.failed} с ошибкой`);
+        const items = [...tools, ...(team.length ? [`КОМАНДА ${team.join(' · ')}`] : [])];
+        if (!items.length) items.push('ПУЛЬС ПОКА ТИХИЙ');
+        const line = items.map((item) => `<span class="ticker-item">${escapeHtml(item)}</span>`).join('<span class="ticker-sep">◆</span>');
+        tickerB.innerHTML = line + line;
+      }
+    }
 
     $$('.station', view).forEach((station) => {
       const i = Number(station.dataset.i);
@@ -4639,6 +4968,18 @@ body.is-chat-tab .app {
     if (pulseCount) pulseCount.textContent = `${run.toolCount} ${plural(run.toolCount, ['действие', 'действия', 'действий'])}`;
 
     const pulseKey = `${run.toolCount}:${run.lastTool ? run.lastTool.id : ''}`;
+    const activityBars = $('#activity-bars');
+    if (activityBars && detail.lastActivityKey !== pulseKey) {
+      detail.lastActivityKey = pulseKey;
+      const total = 28;
+      const recent = Math.min(total, Math.max(4, run.recentTools.length * 3));
+      activityBars.innerHTML = Array.from({ length: total }, (_, i) => {
+        const wave = 0.32 + 0.38 * Math.abs(Math.sin((i + 1) * 0.85 + run.toolCount * 0.35));
+        const height = Math.round(Math.min(1, wave + (i >= total - recent ? 0.22 : 0)) * 100);
+        const cls = i >= total - recent ? 'activity-bar is-recent' : 'activity-bar';
+        return `<span class="${cls}" style="--h:${height}%"></span>`;
+      }).join('');
+    }
     if (detail.lastPulseKey !== pulseKey) {
       detail.lastPulseKey = pulseKey;
       const pulseList = $('#pulse-list');

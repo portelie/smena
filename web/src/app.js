@@ -1593,12 +1593,16 @@
     const recent = filtered.filter((t) => !['working', 'waiting', 'failed'].includes(t.status));
     let content = '';
     if (active.length) {
-      content += `<div class="list-section-label">Сейчас</div>`;
-      content += active.map(renderThreadRow).join('');
+      content += `<section class="list-group">
+        <div class="list-section-label">Сейчас <span class="list-section-count">${active.length}</span></div>
+        <div class="list-group-rows">${active.map(renderThreadRow).join('')}</div>
+      </section>`;
     }
     if (recent.length) {
-      content += `<div class="list-section-label">Недавние</div>`;
-      content += recent.map(renderThreadRow).join('');
+      content += `<section class="list-group">
+        <div class="list-section-label">Недавние <span class="list-section-count">${recent.length}</span></div>
+        <div class="list-group-rows">${recent.map(renderThreadRow).join('')}</div>
+      </section>`;
     }
     return content;
   }
@@ -1651,6 +1655,10 @@
             <button class="icon-button" type="button" data-action="settings" aria-label="Настройки">${icon('settings')}</button>
           </div>
         </header>
+        ${desktop ? `<div class="desktop-ticker" aria-hidden="true">
+          <div class="ticker-row"><div class="ticker-track" id="ticker-track-a"></div></div>
+          <div class="ticker-row"><div class="ticker-track ticker-track-reverse" id="ticker-track-b"></div></div>
+        </div>` : ''}
         ${desktop ? '' : `<nav class="detail-tabs" role="tablist" aria-label="Разделы смены">
           <button class="detail-tab" type="button" role="tab" data-detail-tab="progress" aria-selected="true">Ход</button>
           <button class="detail-tab" type="button" role="tab" data-detail-tab="chat" aria-selected="false">Связь<span class="detail-tab-dot" id="chat-tab-dot" hidden></span></button>
@@ -1669,6 +1677,12 @@
               <div class="figure-label">Прошло</div>
               <div class="figure-value mono" id="hero-elapsed">00:00:00</div>
             </div>
+            ${desktop ? `<div class="hero-gauge" id="hero-gauge" style="--p:0">
+              <div class="hero-gauge-inner">
+                <span class="hero-gauge-value mono" id="hero-gauge-value">0%</span>
+                <span class="hero-gauge-label">оценка</span>
+              </div>
+            </div>` : ''}
             <div class="figure figure-right">
               <div class="figure-label">Осталось</div>
               <div class="figure-value figure-eta mono" id="hero-eta">—</div>
@@ -1694,6 +1708,12 @@
               <div class="finish-tick" id="finish-tick"></div>
             </div>
           </div>
+          ${desktop ? `<div class="phase-bars" id="phase-bars" aria-hidden="true">
+            ${PHASES.map((name, i) => `<div class="phase-bar" data-phase="${i}">
+              <div class="phase-bar-head"><span>${escapeHtml(name)}</span><span class="phase-bar-value" data-phase-value="${i}">0%</span></div>
+              <div class="phase-bar-track"><div class="phase-bar-fill"></div></div>
+            </div>`).join('')}
+          </div>` : ''}
           <div class="current-action">
             <span class="current-label" id="hero-current-label">Сейчас</span>
             <span class="current-text" id="hero-current-text">Начинает работу</span>
@@ -1705,6 +1725,7 @@
             <h2 class="card-title">Пульс</h2>
             <span class="card-meta mono" id="pulse-count">0 действий</span>
           </div>
+          ${desktop ? '<div class="activity-bars" id="activity-bars" aria-hidden="true"></div>' : ''}
           <div class="pulse-list" id="pulse-list"></div>
         </section>
 
@@ -1865,6 +1886,8 @@
       }
     }
 
+    const heroCard = $('#hero-card');
+    if (heroCard) heroCard.className = `hero-card route-${run.statusKind}`;
     const routeEl = $('#hero-route');
     if (routeEl) routeEl.className = `route route-${run.statusKind}`;
     const track = $('#route-track');
@@ -1877,6 +1900,65 @@
 
     const percentEl = $('#hero-percent');
     if (percentEl) percentEl.textContent = formatPercent(run.progress, run.done);
+
+    const gauge = $('#hero-gauge');
+    if (gauge) {
+      gauge.style.setProperty('--p', String(run.progress));
+      const gaugeValue = $('#hero-gauge-value');
+      if (gaugeValue) gaugeValue.textContent = formatPercent(run.progress, run.done);
+    }
+
+    const phaseBars = $('#phase-bars');
+    if (phaseBars) {
+      $$('.phase-bar', phaseBars).forEach((bar) => {
+        const i = Number(bar.dataset.phase);
+        bar.classList.remove('is-done', 'is-current', 'is-upcoming');
+        let pct = 0;
+        if (run.done || i < run.phase) {
+          pct = 100;
+          bar.classList.add('is-done');
+        } else if (i === run.phase) {
+          pct = Math.max(8, Math.min(90, (run.phaseCount / PHASE_CAPS[i]) * 90));
+          bar.classList.add('is-current');
+        } else {
+          bar.classList.add('is-upcoming');
+        }
+        bar.style.setProperty('--w', `${pct}%`);
+        const value = bar.querySelector('[data-phase-value]');
+        if (value) value.textContent = `${Math.round(pct)}%`;
+      });
+    }
+
+    const tickerKey = `${run.statusKind}:${run.phase}:${run.done}:${run.currentText}:${run.toolCount}:${run.lastTool ? run.lastTool.id : ''}:${run.etaSeconds == null ? '' : Math.round(run.etaSeconds / 60)}`;
+    if (detail.lastTickerKey !== tickerKey) {
+      detail.lastTickerKey = tickerKey;
+      const tickerA = $('#ticker-track-a');
+      const tickerB = $('#ticker-track-b');
+      if (tickerA) {
+        const items = [
+          run.done ? 'СМЕНА ЗАВЕРШЕНА' : 'СМЕНА ИДЁТ',
+          `ЭТАП ${run.phase + 1} ИЗ 4 · ${PHASES[run.phase]}`,
+          `ПРОГРЕСС ${formatPercent(run.progress, run.done)}`,
+          run.currentText ? `СЕЙЧАС ${run.currentText}` : '',
+          run.etaSeconds != null ? `ОСТАЛОСЬ ≈ ${formatDurationShort(run.etaSeconds)}` : '',
+        ].filter(Boolean);
+        const line = items.map((item) => `<span class="ticker-item">${escapeHtml(item)}</span>`).join('<span class="ticker-sep">◆</span>');
+        tickerA.innerHTML = line + line;
+      }
+      if (tickerB) {
+        const tools = run.recentTools.slice(0, 6).map((tool) => cleanToolText(tool.text) || tool.tool || 'действие');
+        const counts = run.subagentCounts;
+        const team = [];
+        if (counts.working) team.push(`${counts.working} работает`);
+        if (counts.waiting) team.push(`${counts.waiting} ждёт`);
+        if (counts.done) team.push(`${counts.done} готов`);
+        if (counts.failed) team.push(`${counts.failed} с ошибкой`);
+        const items = [...tools, ...(team.length ? [`КОМАНДА ${team.join(' · ')}`] : [])];
+        if (!items.length) items.push('ПУЛЬС ПОКА ТИХИЙ');
+        const line = items.map((item) => `<span class="ticker-item">${escapeHtml(item)}</span>`).join('<span class="ticker-sep">◆</span>');
+        tickerB.innerHTML = line + line;
+      }
+    }
 
     $$('.station', view).forEach((station) => {
       const i = Number(station.dataset.i);
@@ -1910,6 +1992,18 @@
     if (pulseCount) pulseCount.textContent = `${run.toolCount} ${plural(run.toolCount, ['действие', 'действия', 'действий'])}`;
 
     const pulseKey = `${run.toolCount}:${run.lastTool ? run.lastTool.id : ''}`;
+    const activityBars = $('#activity-bars');
+    if (activityBars && detail.lastActivityKey !== pulseKey) {
+      detail.lastActivityKey = pulseKey;
+      const total = 28;
+      const recent = Math.min(total, Math.max(4, run.recentTools.length * 3));
+      activityBars.innerHTML = Array.from({ length: total }, (_, i) => {
+        const wave = 0.32 + 0.38 * Math.abs(Math.sin((i + 1) * 0.85 + run.toolCount * 0.35));
+        const height = Math.round(Math.min(1, wave + (i >= total - recent ? 0.22 : 0)) * 100);
+        const cls = i >= total - recent ? 'activity-bar is-recent' : 'activity-bar';
+        return `<span class="${cls}" style="--h:${height}%"></span>`;
+      }).join('');
+    }
     if (detail.lastPulseKey !== pulseKey) {
       detail.lastPulseKey = pulseKey;
       const pulseList = $('#pulse-list');

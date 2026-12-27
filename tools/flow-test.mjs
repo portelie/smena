@@ -400,6 +400,21 @@ async function makePage({ key = 'demo-key', url, viewport = { width: 390, height
   check('desktop has no chat root', (await page.locator('#detail-chat').count()) === 0);
   check('desktop has no chat cta', (await page.locator('.chat-cta').count()) === 0);
   check('desktop progress is visible', await page.locator('#detail-progress').isVisible());
+  check('desktop ticker is running', (await page.locator('.ticker-item').count()) > 0);
+  check('desktop gauge shows progress', (await page.locator('#hero-gauge-value').innerText()) === (await page.locator('#hero-percent').innerText()));
+  check('desktop phase bars are shown', (await page.locator('.phase-bar').count()) === 4);
+  check('desktop activity bars are shown', (await page.locator('.activity-bar').count()) === 28);
+  await page.click('[data-action="back"]');
+  await page.waitForSelector('.thread-row');
+  check('desktop list has groups', (await page.locator('.list-group').count()) === 2);
+  check('desktop list group labels have counts', (await page.locator('.list-section-label').allInnerTexts()).join('|').includes('Сейчас 1'));
+  await page.waitForFunction(() => {
+    const el = document.querySelector('.list-group-rows');
+    return Boolean(el) && getComputedStyle(el).gridTemplateColumns.split(' ').length === 2;
+  });
+  check('desktop list rows use two columns', true);
+  await page.click('.thread-row');
+  await page.waitForSelector('#hero-title');
   await page.click('[data-action="settings"]');
   await page.waitForSelector('.sheet');
   check('desktop settings has display menu', (await page.locator('[data-action="desktop-display-menu"]').count()) === 1);
