@@ -1,0 +1,39 @@
+# Dependencies
+tools/node_modules/
+
+# Local build output
+ios/build/
+ios/Payload/
+ios/Smena.xcodeproj/
+ios/Smena/Info.plist
+ios/Smena-unsigned.ipa
+ios-theos/.theos/
+ios-theos/Payload/
+ios-theos/Smena-unsigned.ipa
+Payload/
+*.ipa
+!dist/Smena-unsigned.ipa
+
+# Local VM helper (machine-specific)
+tools/cloud-init-server.mjs
+
+# Secrets and signing material
+.env
+.env.*
+!.env.example
+*.p12
+*.pfx
+*.mobileprovision
+*.provisionprofile
+*.cer
+*.der
+*.key
+*.pem
+*.p8
+*.keystore
+*.jks
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+*.log
